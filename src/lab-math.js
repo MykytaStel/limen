@@ -1,0 +1,5 @@
+export function spectrum(samples){const n=samples.length;if(n<2||n>2048)throw new RangeError('sample count');return Array.from({length:Math.floor(n/2)+1},(_,k)=>{let re=0,im=0;for(let j=0;j<n;j++){const a=2*Math.PI*k*j/n;re+=samples[j]*Math.cos(a);im-=samples[j]*Math.sin(a);}return Math.hypot(re,im)/n*(k===0||k===n/2?1:2);});}
+export function signal(frequency,second=0,n=256){return Array.from({length:n},(_,i)=>Math.sin(2*Math.PI*frequency*i/n)+second*Math.sin(2*Math.PI*frequency*3*i/n));}
+export function life(cells,width,height){return cells.map((alive,i)=>{const x=i%width,y=Math.floor(i/width);let count=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(dx||dy)count+=cells[((y+dy+height)%height)*width+(x+dx+width)%width];return Number(count===3||(alive&&count===2));});}
+export function neural(x,y){const h=[Math.tanh(x+y),Math.tanh(x-y),Math.tanh(-x+y)];return {hidden:h,output:Math.tanh(h[0]-h[1]+h[2])};}
+export function particleStep(p,dt,strength){const r=Math.max(.3,Math.hypot(p.x,p.y));const vx=p.vx-p.x/r**3*strength*dt,vy=p.vy-p.y/r**3*strength*dt;return {x:p.x+vx*dt,y:p.y+vy*dt,vx,vy};}
