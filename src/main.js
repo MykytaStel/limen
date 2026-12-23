@@ -19,3 +19,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.class
 
 $('#network').onclick=()=>{const b=$('#network'),active=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(active));b.textContent='Network / '+(active?'ON':'OFF');world?.network(active);};
 if(!world){$('#explore').disabled=true;$('#network').disabled=true;document.querySelectorAll('[data-zone]').forEach(b=>b.disabled=true);}
+
+import {mountLab} from './laboratory.js';
+mountLab(document.querySelector('#laboratory'));
