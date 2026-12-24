@@ -1,0 +1,2 @@
+export function recommend(visits,ids){return [...ids].sort((a,b)=>(visits[a]||0)-(visits[b]||0)||a.localeCompare(b))[0]??null;}
+export function frameStats(samples){const sorted=samples.filter(n=>Number.isFinite(n)&&n>0).sort((a,b)=>a-b);if(!sorted.length)return null;const mean=sorted.reduce((a,b)=>a+b,0)/sorted.length;return {fps:1000/mean,p95:sorted[Math.ceil(sorted.length*.95)-1],count:sorted.length};}
