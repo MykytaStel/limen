@@ -21,26 +21,29 @@ $('#network').onclick=()=>{const b=$('#network'),active=b.getAttribute('aria-pre
 if(!world){$('#explore').disabled=true;$('#network').disabled=true;document.querySelectorAll('[data-zone]').forEach(b=>b.disabled=true);}
 
 import {mountLab} from './laboratory.js';
-mountLab(document.querySelector('#laboratory'));
+lazyMount($('#laboratory'),()=>mountLab($('#laboratory')));
 
 import {mountResonance} from './resonance.js';
 import {mountAtlas} from './atlas.js';
 import {mountEmergence} from './emergence.js';
-mountResonance($('#resonance'));mountAtlas($('#atlas'),data,show);mountEmergence($('#emergence'));
+lazyMount($('#resonance'),()=>mountResonance($('#resonance')));
 
 import {mountCosmos} from './cosmos.js';
 import {mountObservatory} from './observatory.js';
-mountCosmos($('#cosmos'));mountObservatory($('#observatory'),data);
+lazyMount($('#cosmos'),()=>mountCosmos($('#cosmos')));
 
 import {mountSpatialAtlas} from './spatial-atlas.js';
 import {mountCompute} from './gpu-compute.js';
-mountSpatialAtlas($('#atlas'),data,show);mountCompute($('#observatory'));
+lazyMount($('#atlas'),()=>{mountAtlas($('#atlas'),data,show);mountSpatialAtlas($('#atlas'),data,show);});lazyMount($('#observatory'),()=>{mountObservatory($('#observatory'),data);mountCompute($('#observatory'));});
 
 import {mountAgentSpace} from './agent-space.js';
 import {mountJourney} from './journey.js';
-mountAgentSpace($('#emergence'));mountJourney();
+lazyMount($('#emergence'),()=>{mountEmergence($('#emergence'));mountAgentSpace($('#emergence'));});mountJourney();
 
 import './editorial.css';
 import {mountInterface} from './interface.js';
 import {mountPresentation} from './presentation.js';
 mountInterface(data,show);mountPresentation();
+
+import {mountContinuum,lazyMount} from './continuum.js';
+mountContinuum(world);
