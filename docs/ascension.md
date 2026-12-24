@@ -1,0 +1,3 @@
+# Ascension
+The editorial interface and immersive world share chapter navigation. The world suspends rendering outside Genesis and exploration mode; experimental sections initialize near the viewport. Existing section renderers remain separate WebGL contexts, not a single renderer. Desktop uses bloom; mobile uses direct rendering. Adaptive resolution is based on measured frame intervals, not GPU-only timing.
+Verification: npm ci, npm test, npm run build. Manually inspect chapter transitions, mobile layout, WebGL context pressure, audio opt-in and reduced motion. Do not claim visual acceptance from CI alone.
