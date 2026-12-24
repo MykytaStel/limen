@@ -27,3 +27,15 @@ import {mountResonance} from './resonance.js';
 import {mountAtlas} from './atlas.js';
 import {mountEmergence} from './emergence.js';
 mountResonance($('#resonance'));mountAtlas($('#atlas'),data,show);mountEmergence($('#emergence'));
+
+import {mountCosmos} from './cosmos.js';
+import {mountObservatory} from './observatory.js';
+mountCosmos($('#cosmos'));mountObservatory($('#observatory'),data);
+
+import {mountSpatialAtlas} from './spatial-atlas.js';
+import {mountCompute} from './gpu-compute.js';
+mountSpatialAtlas($('#atlas'),data,show);mountCompute($('#observatory'));
+
+import {mountAgentSpace} from './agent-space.js';
+import {mountJourney} from './journey.js';
+mountAgentSpace($('#emergence'));mountJourney();

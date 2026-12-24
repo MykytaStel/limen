@@ -1,3 +1,4 @@
+import {audioEnergy} from './audio-signal.js';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {zones,artifactPosition,graphicsBudget} from './world-layout.js';
@@ -12,7 +13,7 @@ export function createImmersiveWorld(canvas,projects,onSelect,onStatus){
  const stars=new Float32Array(budget.stars*3);for(let i=0;i<stars.length;i++)stars[i]=(Math.random()-.5)*150;
  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(stars,3));scene.add(new THREE.Points(geometry,new THREE.PointsMaterial({color:0xa6bcb3,size:.055,transparent:true,opacity:.7})));
  const grid=new THREE.GridHelper(90,45,0x34453d,0x18231e);grid.position.y=-6;scene.add(grid);
- const shader=new THREE.ShaderMaterial({uniforms:{time:{value:0},tint:{value:new THREE.Color(0xaac8b5)}},vertexShader:`varying vec3 p;varying vec3 n;void main(){p=position;n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform float time;uniform vec3 tint;varying vec3 p;varying vec3 n;void main(){float rim=pow(1.-abs(n.z),2.);float wave=.5+.5*sin(p.y*18.+sin(p.x*7.+time)*2.-time);gl_FragColor=vec4(tint*(.3+wave*.7),.15+rim*.65);}`,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+ const shader=new THREE.ShaderMaterial({uniforms:{time:{value:0},energy:{value:0},tint:{value:new THREE.Color(0xaac8b5)}},vertexShader:`varying vec3 p;varying vec3 n;void main(){p=position;n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform float time;uniform float energy;uniform vec3 tint;varying vec3 p;varying vec3 n;void main(){float rim=pow(1.-abs(n.z),2.);float wave=.5+.5*sin(p.y*18.+sin(p.x*7.+time)*2.-time);gl_FragColor=vec4(tint*(.3+wave*.7+energy*1.5),.15+rim*.65);}`,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
  zones.forEach((zone,z)=>{
    const group=new THREE.Group();group.position.fromArray(zone.position);scene.add(group);groups.push(group);
    const material=shader.clone();material.uniforms.tint.value.setHex(zone.color);
@@ -33,7 +34,7 @@ export function createImmersiveWorld(canvas,projects,onSelect,onStatus){
  const ray=new THREE.Raycaster();let down;
  canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];moving=false;});
  canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>7)return;const r=canvas.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),camera);const hit=ray.intersectObjects(objects)[0];if(hit)onSelect(hit.object.userData.index);});
- renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);if(!paused){groups.forEach((g,i)=>{g.rotation.y+=dt*(i===zoneIndex?.055:.025);g.children[0].material.uniforms.time.value+=dt;});objects.forEach(o=>o.rotation.y+=dt*.3);}if(moving){const a=1-Math.exp(-dt*3);camera.position.lerp(destination,a);controls.target.lerp(target,a);if(camera.position.distanceTo(destination)<.03)moving=false;}updateSignals(paused?0:dt);controls.update();renderer.render(scene,camera);});
+ renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);if(!paused){groups.forEach((g,i)=>{g.rotation.y+=dt*(i===zoneIndex?.055:.025);g.children[0].material.uniforms.time.value+=dt;g.children[0].material.uniforms.energy.value=audioEnergy();});objects.forEach(o=>o.rotation.y+=dt*.3);}if(moving){const a=1-Math.exp(-dt*3);camera.position.lerp(destination,a);controls.target.lerp(target,a);if(camera.position.distanceTo(destination)<.03)moving=false;}updateSignals(paused?0:dt);controls.update();renderer.render(scene,camera);});
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();renderer.setAnimationLoop(null);onStatus('WEBGL / LOST — reload to restore');});
  onStatus('WEBGL / ONLINE');
  return {travel,network(value){signals.forEach(s=>{s.line.visible=value;s.pulse.visible=value;});},focus(index){const node=byIndex.get(index);if(!node)return;node.getWorldPosition(target);destination.copy(target).add(new THREE.Vector3(0,1.5,5));moving=true;if(paused){camera.position.copy(destination);controls.target.copy(target);moving=false;controls.update();}},pause(value){paused=value;if(paused&&moving)travel(zoneIndex);}};
