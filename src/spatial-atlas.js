@@ -1,3 +1,4 @@
+import {bindStage,disposeScene} from './stage-lifecycle.js';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {links} from './network.js';
@@ -13,7 +14,5 @@ export function mountSpatialAtlas(root,projects,select){
  const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let down;
  renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
  renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(nodes)[0];if(hit)select(hit.object.userData.index);});
- new ResizeObserver(()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}).observe(host);
- let visible=false;function sync(){renderer.setAnimationLoop(visible&&!document.hidden?()=>{controls.update();renderer.render(scene,camera);}:null);}
- new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync();}).observe(host);document.addEventListener('visibilitychange',sync);
+ bindStage(host,renderer,()=>{controls.update();renderer.render(scene,camera);},()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();},()=>disposeScene(scene,controls));
 }
