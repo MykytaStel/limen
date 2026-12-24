@@ -39,3 +39,8 @@ mountSpatialAtlas($('#atlas'),data,show);mountCompute($('#observatory'));
 import {mountAgentSpace} from './agent-space.js';
 import {mountJourney} from './journey.js';
 mountAgentSpace($('#emergence'));mountJourney();
+
+import './editorial.css';
+import {mountInterface} from './interface.js';
+import {mountPresentation} from './presentation.js';
+mountInterface(data,show);mountPresentation();
