@@ -1,3 +1,4 @@
+import {bindStage} from './stage-lifecycle.js';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {universe,orbit} from './cosmos-model.js';
@@ -14,8 +15,7 @@ export function mountCosmos(root){
  const planets=[3,5,8,12].map((r,i)=>{const ring=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({length:96},(_,j)=>new THREE.Vector3(...orbit(r,0,j*Math.PI/48)))),new THREE.LineBasicMaterial({color:0x435b50}));scene.add(ring);const mesh=new THREE.Mesh(new THREE.SphereGeometry(.25+i*.12,20,12),new THREE.MeshBasicMaterial({color:[0xb8b7ad,0x88ad99,0x93a8bf,0xcba37b][i]}));scene.add(mesh);return {r,mesh};});
  let epoch=0,previous=0,visible=false;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduced)root.querySelector('input').value=0;
  function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
- new ResizeObserver(resize).observe(host);resize();
+ 
  function frame(now){const dt=previous?Math.min(.05,(now-previous)/1000):0;previous=now;epoch+=dt*Number(root.querySelector('input').value)*5;planets.forEach(({r,mesh},i)=>mesh.position.set(...orbit(r,epoch,i)));controls.update();renderer.render(scene,camera);out.textContent='Epoch '+epoch.toFixed(1)+' / '+renderer.info.render.calls+' draw calls';}
- function sync(){previous=0;renderer.setAnimationLoop(visible&&!document.hidden?frame:null);}
- new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();}).observe(host);document.addEventListener('visibilitychange',sync);root.querySelector('[data-reset]').onclick=()=>{epoch=0;};
+ bindStage(host,renderer,frame,resize);root.querySelector('[data-reset]').onclick=()=>{epoch=0;};
 }
