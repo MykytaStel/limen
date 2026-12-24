@@ -1,0 +1,21 @@
+/* Art direction: monumental object, warm ivory, restrained editorial chrome. */
+:root{--paper:#eee9df;--accent:#d1b88d;--ink:#0b0b0c;--muted:#aaa49a;--line:#393633}
+body{background:var(--ink)}
+header{background:#0b0b0ce8;border-bottom:1px solid #ffffff15}
+header .brand{letter-spacing:.3em}
+header nav>a{display:none}
+body:not(.exploring) #world-nav{display:none}
+body:not(.exploring) footer{position:relative;background:#0b0b0c;padding:20px 5vw}
+.journey-nav{background:#0b0b0c;gap:28px}
+#home{position:relative;min-height:calc(100svh - 105px);padding:8vh 7vw;justify-content:center;background:linear-gradient(90deg,#0b0b0cf0 0%,#0b0b0c99 30%,transparent 68%);overflow:hidden}
+#home h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;letter-spacing:-.075em;font-size:clamp(72px,10vw,150px);line-height:.86;text-shadow:none}
+#home h1 span{color:var(--accent)}
+#home .eyebrow{border:0;padding:0;color:var(--accent);letter-spacing:.24em}
+#home .chapter-label{display:none}
+#home p{max-width:360px;color:var(--paper);font-size:17px}
+#home .cta{background:transparent;color:var(--paper);border:1px solid #b3a38b;border-radius:0;padding:14px 24px}
+#home .hint{color:var(--muted);margin-top:30px}
+#archive,#about,.experience-panel,#laboratory{background:#101011}
+#archive h2,#about h2,.experience-panel h2,#laboratory h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.055em}
+.project{min-height:112px}
+@media(max-width:650px){#home{justify-content:flex-end;padding:38vh 6vw 7vh;background:linear-gradient(0deg,#0b0b0c 0%,#0b0b0cbb 35%,transparent 78%)}#home h1{font-size:clamp(65px,15vw,95px)}#home .hint{display:none}#home p{font-size:15px}}
