@@ -1,3 +1,4 @@
+import {bindStage} from './stage-lifecycle.js';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {createFlock,stepFlock} from './flock.js';
@@ -14,9 +15,8 @@ export function mountAgentSpace(root){
  const button=document.createElement('button');button.textContent='Run spatial simulation';root.append(button);
  const reset=document.createElement('button');reset.textContent='Reset spatial simulation';root.append(reset);
  function render(now){if(running&&now-last>50){agents=stepFlock(agents,Number(root.querySelector('input').value)/100);tick++;last=now;}agents.forEach((a,i)=>{dummy.position.set(...a.p.map(x=>x*9));dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});mesh.instanceMatrix.needsUpdate=true;controls.update();renderer.render(scene,camera);}
- function sync(){renderer.setAnimationLoop(visible&&!document.hidden?render:null);}
+
  button.onclick=()=>{running=!running;button.textContent=running?'Pause spatial simulation':'Run spatial simulation';};
  reset.onclick=()=>{agents=createFlock(42);tick=0;};
- new ResizeObserver(()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}).observe(host);
- new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync();}).observe(host);document.addEventListener('visibilitychange',sync);
+ bindStage(host,renderer,render,()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();});
 }
