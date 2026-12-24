@@ -1,5 +1,5 @@
 import {stellarMaterial} from './stellar-material.js';
-import {bindStage} from './stage-lifecycle.js';
+import {bindStage,disposeScene} from './stage-lifecycle.js';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {universe,orbit} from './cosmos-model.js';
@@ -18,5 +18,5 @@ export function mountCosmos(root){
  function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
  
  function frame(now){const dt=previous?Math.min(.05,(now-previous)/1000):0;previous=now;epoch+=dt*Number(root.querySelector('input').value)*5;planets.forEach(({r,mesh},i)=>mesh.position.set(...orbit(r,epoch,i)));controls.update();renderer.render(scene,camera);if(!out.dataset.last||now-Number(out.dataset.last)>250){out.dataset.last=String(now);out.textContent='Epoch '+epoch.toFixed(1)+' / '+renderer.info.render.calls+' draw calls';}}
- bindStage(host,renderer,frame,resize);root.querySelector('[data-reset]').onclick=()=>{epoch=0;};
+ bindStage(host,renderer,frame,resize,()=>disposeScene(scene,controls));root.querySelector('[data-reset]').onclick=()=>{epoch=0;};
 }
