@@ -31,3 +31,7 @@ mountResonance($('#resonance'));mountAtlas($('#atlas'),data,show);mountEmergence
 import {mountCosmos} from './cosmos.js';
 import {mountObservatory} from './observatory.js';
 mountCosmos($('#cosmos'));mountObservatory($('#observatory'),data);
+
+import {mountSpatialAtlas} from './spatial-atlas.js';
+import {mountCompute} from './gpu-compute.js';
+mountSpatialAtlas($('#atlas'),data,show);mountCompute($('#observatory'));
