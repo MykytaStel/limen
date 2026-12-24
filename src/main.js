@@ -47,3 +47,5 @@ mountInterface(data,show);mountPresentation();
 
 import {mountContinuum,lazyMount} from './continuum.js';
 mountContinuum(world);
+
+import './exhibit.css';
