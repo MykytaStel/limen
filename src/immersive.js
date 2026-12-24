@@ -1,3 +1,6 @@
+import {createArtifact} from './artifacts.js';
+import {createAtmosphere} from './atmosphere.js';
+import {nextScale} from './render-budget.js';
 import {audioEnergy} from './audio-signal.js';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -8,6 +11,7 @@ export function createImmersiveWorld(canvas,projects,onSelect,onStatus){
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x080a0c);scene.fog=new THREE.FogExp2(0x080a0c,.025);
  const camera=new THREE.PerspectiveCamera(48,1,.1,180);camera.position.set(0,5,17);
  const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.enablePan=false;controls.minDistance=4;controls.maxDistance=40;
+ const atmosphere=createAtmosphere(renderer,scene,camera);let scale=graphicsBudget(innerWidth,devicePixelRatio).pixelRatio,frames=0,frameSum=0,lost=false;
  const clock=new THREE.Clock(),objects=[],groups=[],target=new THREE.Vector3(),destination=new THREE.Vector3();let moving=false,paused=false,zoneIndex=0;
  const budget=graphicsBudget(innerWidth,devicePixelRatio);
  const stars=new Float32Array(budget.stars*3);for(let i=0;i<stars.length;i++)stars[i]=(Math.random()-.5)*150;
@@ -21,7 +25,7 @@ export function createImmersiveWorld(canvas,projects,onSelect,onStatus){
    const cage=new THREE.Mesh(new THREE.IcosahedronGeometry(z===0?1.8:1.25,1),new THREE.MeshBasicMaterial({color:zone.color,wireframe:true,transparent:true,opacity:.28}));group.add(cage);
    for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(2.1+i*.6,.012,6,96),new THREE.MeshBasicMaterial({color:zone.color,transparent:true,opacity:.45}));ring.rotation.set(.7+i*.5,i*.7,0);group.add(ring);}
    const entries=projects.map((p,i)=>({p,i})).filter(({p})=>p[1].toLowerCase()===zone.id);
-   entries.forEach(({i},j)=>{const shapes=[()=>new THREE.OctahedronGeometry(.3),()=>new THREE.TorusKnotGeometry(.21,.06,48,8),()=>new THREE.DodecahedronGeometry(.27)];const node=new THREE.Mesh(shapes[i%3](),new THREE.MeshBasicMaterial({color:zone.color,wireframe:true}));node.position.fromArray(artifactPosition(j,entries.length));node.userData.index=i;group.add(node);objects.push(node);
+   entries.forEach(({i},j)=>{const node=createArtifact(i,zone.color);node.position.fromArray(artifactPosition(j,entries.length));node.userData.index=i;group.add(node);objects.push(node);
    const line=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),node.position.clone()]);group.add(new THREE.Line(line,new THREE.LineBasicMaterial({color:zone.color,transparent:true,opacity:.22})));});
  });
  const byIndex=new Map(objects.map(o=>[o.userData.index,o]));
@@ -29,13 +33,14 @@ export function createImmersiveWorld(canvas,projects,onSelect,onStatus){
  const start=new THREE.Vector3(),end=new THREE.Vector3();let elapsed=0;
  function updateSignals(dt){elapsed+=dt;scene.updateMatrixWorld(true);signals.forEach((s,i)=>{s.a.getWorldPosition(start);s.b.getWorldPosition(end);const p=s.line.geometry.attributes.position;p.setXYZ(0,start.x,start.y,start.z);p.setXYZ(1,end.x,end.y,end.z);p.needsUpdate=true;s.pulse.position.copy(start).lerp(end,signalPhase(elapsed,i));});}
  function travel(index){if(!zones[index])return;zoneIndex=index;target.fromArray(zones[index].position);destination.copy(target).add(new THREE.Vector3(0,3,10));moving=true;if(paused){camera.position.copy(destination);controls.target.copy(target);moving=false;controls.update();}}
- function resize(){renderer.setPixelRatio(graphicsBudget(innerWidth,devicePixelRatio).pixelRatio);renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
+ function resize(){renderer.setPixelRatio(scale);renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();atmosphere.resize(innerWidth,innerHeight);}
  addEventListener('resize',resize);resize();
  const ray=new THREE.Raycaster();let down;
  canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];moving=false;});
  canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>7)return;const r=canvas.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),camera);const hit=ray.intersectObjects(objects)[0];if(hit)onSelect(hit.object.userData.index);});
- renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);if(!paused){groups.forEach((g,i)=>{g.rotation.y+=dt*(i===zoneIndex?.055:.025);g.children[0].material.uniforms.time.value+=dt;g.children[0].material.uniforms.energy.value=audioEnergy();});objects.forEach(o=>o.rotation.y+=dt*.3);}if(moving){const a=1-Math.exp(-dt*3);camera.position.lerp(destination,a);controls.target.lerp(target,a);if(camera.position.distanceTo(destination)<.03)moving=false;}updateSignals(paused?0:dt);controls.update();renderer.render(scene,camera);});
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();renderer.setAnimationLoop(null);onStatus('WEBGL / LOST — reload to restore');});
+ function frame(){const raw=clock.getDelta(),dt=Math.min(raw,.05);if(raw>0&&raw<.25){frames++;frameSum+=raw*1000;}if(frames>=120){const cap=graphicsBudget(innerWidth,devicePixelRatio).pixelRatio;const next=nextScale(scale,frameSum/frames,Math.min(.65,cap),cap);if(Math.abs(next-scale)>.01){scale=next;resize();}frames=0;frameSum=0;}if(!paused){groups.forEach((g,i)=>{g.rotation.y+=dt*(i===zoneIndex?.055:.025);g.children[0].material.uniforms.time.value+=dt;g.children[0].material.uniforms.energy.value=audioEnergy();});objects.forEach(o=>o.rotation.y+=dt*.3);}if(moving){const a=1-Math.exp(-dt*3);camera.position.lerp(destination,a);controls.target.lerp(target,a);if(camera.position.distanceTo(destination)<.03)moving=false;}updateSignals(paused?0:dt);controls.update();atmosphere.render();}
+ renderer.setAnimationLoop(frame);document.addEventListener('visibilitychange',()=>{if(lost)return;clock.getDelta();renderer.setAnimationLoop(document.hidden?null:frame);});
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;renderer.setAnimationLoop(null);onStatus('WEBGL / LOST — reload to restore');});
  onStatus('WEBGL / ONLINE');
  return {travel,network(value){signals.forEach(s=>{s.line.visible=value;s.pulse.visible=value;});},focus(index){const node=byIndex.get(index);if(!node)return;node.getWorldPosition(target);destination.copy(target).add(new THREE.Vector3(0,1.5,5));moving=true;if(paused){camera.position.copy(destination);controls.target.copy(target);moving=false;controls.update();}},pause(value){paused=value;if(paused&&moving)travel(zoneIndex);}};
 }
