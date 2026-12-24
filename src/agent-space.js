@@ -1,4 +1,4 @@
-import {bindStage} from './stage-lifecycle.js';
+import {bindStage,disposeScene} from './stage-lifecycle.js';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {createFlock,stepFlock} from './flock.js';
@@ -18,5 +18,5 @@ export function mountAgentSpace(root){
 
  button.onclick=()=>{running=!running;button.textContent=running?'Pause spatial simulation':'Run spatial simulation';};
  reset.onclick=()=>{agents=createFlock(42);tick=0;};
- bindStage(host,renderer,render,()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();});
+ bindStage(host,renderer,render,()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();},()=>disposeScene(scene,controls));
 }
