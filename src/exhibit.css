@@ -1,0 +1,15 @@
+/* Distinct visual environments, unified typography */
+#laboratory{background:linear-gradient(145deg,#171b1c,#0b0d0e 65%)}
+#resonance{background:radial-gradient(ellipse at 80% 20%,#28251f,#0b0d0e 65%)}
+#atlas{background:radial-gradient(ellipse at 15% 30%,#1b2925,#0b0d0e 70%)}
+#emergence{background:radial-gradient(ellipse at 80% 30%,#232c20,#0b0d0e 70%)}
+#cosmos{background:radial-gradient(ellipse at 50% 15%,#242331,#0b0d0e 75%)}
+#observatory{background:linear-gradient(120deg,#1a2024,#0b0d0e 70%)}
+.cosmos-stage{position:relative;box-shadow:0 24px 80px #0005}
+.cosmos-stage[data-graphics=lost]::after{content:'Graphics context lost';position:absolute;inset:0;display:grid;place-items:center;background:#0b0d0ed9;color:#e5e7df}
+.experience-panel output{font-variant-numeric:tabular-nums}
+.experience-panel h3{font-size:clamp(20px,3vw,32px);font-weight:450;letter-spacing:-.03em}
+input[type=range]{accent-color:#b9cdb4;max-width:100%}
+#detail{border-color:#555e58;box-shadow:0 24px 80px #0009;background:#141817f7;backdrop-filter:blur(18px)}
+#detail h3{font-size:32px;letter-spacing:-.06em;font-weight:450}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
