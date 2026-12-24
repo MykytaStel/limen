@@ -22,3 +22,8 @@ if(!world){$('#explore').disabled=true;$('#network').disabled=true;document.quer
 
 import {mountLab} from './laboratory.js';
 mountLab(document.querySelector('#laboratory'));
+
+import {mountResonance} from './resonance.js';
+import {mountAtlas} from './atlas.js';
+import {mountEmergence} from './emergence.js';
+mountResonance($('#resonance'));mountAtlas($('#atlas'),data,show);mountEmergence($('#emergence'));
