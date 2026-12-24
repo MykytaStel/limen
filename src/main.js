@@ -55,3 +55,5 @@ import {mountHistory} from './release-history.js';
 mountHistory($('#archive'));
 
 function syncLabels(){const uk=lang==='uk',active=document.body.classList.contains('exploring');$('#motion').textContent=paused?(uk?'Відновити рух':'Resume motion'):(uk?'Призупинити рух':'Pause motion');$('#explore').textContent=active?(uk?'Вийти зі світу':'Exit world'):(uk?'Увійти у світ':'Enter world');const b=$('#network');b.textContent=(uk?'Мережа / ':'Network / ')+(b.getAttribute('aria-pressed')==='true'?(uk?'УВІМК':'ON'):(uk?'ВИМК':'OFF'));$('#project-search').placeholder=uk?'Пошук проєктів':'Search projects';}syncLabels();
+
+import './reconstruction.css';
