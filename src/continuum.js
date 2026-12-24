@@ -12,4 +12,4 @@ export function mountContinuum(world){
  document.querySelector('#explore').addEventListener('click',()=>{current=null;if(document.body.classList.contains('exploring'))world?.visible?.(true);else schedule();});
  schedule();
 }
-export function lazyMount(root,mount){if(!root)return;const observer=new IntersectionObserver(entries=>{if(!entries.some(e=>e.isIntersecting))return;observer.disconnect();try{mount();}catch(e){console.warn('Chapter initialization failed',root.id,e);const p=document.createElement('p');p.textContent='Interactive experience unavailable.';root.append(p);}},{rootMargin:'400px'});observer.observe(root);}
+export function lazyMount(root,mount){if(!root)return;const observer=new IntersectionObserver(entries=>{if(!entries.some(e=>e.isIntersecting))return;observer.disconnect();try{mount();for(const el of root.querySelectorAll('[data-uk][data-en]'))el.textContent=el.dataset[document.documentElement.lang==='en'?'en':'uk'];}catch(e){console.warn('Chapter initialization failed',root.id,e);const p=document.createElement('p');p.textContent='Interactive experience unavailable.';root.append(p);}},{rootMargin:'400px'});observer.observe(root);}
