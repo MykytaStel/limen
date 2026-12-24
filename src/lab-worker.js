@@ -1,0 +1,2 @@
+import {fft,median} from './lab-fft.js';import {signal,spectrum} from './lab-math.js';
+self.onmessage=({data})=>{const input=signal(7,.3,1024),results={};for(const [name,fn] of [['DFT',spectrum],['FFT',fft]]){fn(input);const times=[];for(let i=0;i<7;i++){const start=performance.now();for(let j=0;j<5;j++)fn(input);times.push((performance.now()-start)/5);}results[name]=median(times);}self.postMessage({id:data.id,results});};
