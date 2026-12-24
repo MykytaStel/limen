@@ -49,3 +49,6 @@ import {mountContinuum,lazyMount} from './continuum.js';
 mountContinuum(world);
 
 import './exhibit.css';
+
+import {mountHistory} from './release-history.js';
+mountHistory($('#archive'));
